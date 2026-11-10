@@ -1,0 +1,26 @@
+# Build directories
+build/
+build-*/
+
+# Compiled binaries
+*.exe
+*.dll
+*.o
+*.obj
+*.a
+*.lib
+
+# Debugging symbols
+*.pdb
+
+# IDE files
+.vs/
+.vscode/
+
+# Temporary files
+*.tmp
+*.log
+
+# Operating system
+Thumbs.db
+.DS_Store
