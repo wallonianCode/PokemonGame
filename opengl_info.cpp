@@ -16,6 +16,9 @@
     *           - Position on the screen
     *           - Relationship with the window.
     *           - Pixel storage and presentation characteristics
+    *
+    * On Windows, GLFW internally uses WGL to create and manage OpenGL contexts.
+    * On Linux, it can use GLX or EGL, depending on the configuration.
     */
 int main()
 {
@@ -63,6 +66,9 @@ int main()
     //---------------------------------------------------------------------------------------
     //                              OPEN GL: Rendering context
     //---------------------------------------------------------------------------------------
+    
+    // wgl is the Windows-specific interface for establishing and managing OpenGL contexts
+    
     /*
      * Handle to Rendering Context
      * rendering context associated with rendering surface is created

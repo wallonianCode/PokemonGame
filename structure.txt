@@ -1,0 +1,21 @@
+PokemonGame
+	include
+		PokemonEngine
+			Core
+			Platform
+			Input
+			Renderer
+			Game
+	src
+		Core
+		Platform
+		Input
+		Renderer
+		Game
+		Core
+		main.cpp
+	assets
+		textures
+		shaders
+		audio
+	tests
