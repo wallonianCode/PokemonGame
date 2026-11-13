@@ -93,6 +93,3 @@ foreach ($line in $lines) {
 }
 
 Write-Host "`nDirectory structure successfully created."
-
-
-
