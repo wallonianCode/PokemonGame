@@ -11,10 +11,13 @@
  #ifndef APPLICATION_H
  #define APPLICATION_H
 
+ #include <stdexcept>
+
  #include "../Platform/Window.hpp"
  #include "../Game/Game.hpp"
  #include "../Input/Input.hpp"
  #include "../Renderer/Renderer.hpp"
+
 
  /*
   * Gives us a logical boundary for the engine's public API
@@ -27,10 +30,18 @@
     {
     public:
         // Construct the application and its components
-        Application();
-        ~Application();
+        Application() = default;
+        /**
+          * A default destructor destroys the members automatically, 
+          * in reverse declaration order.
+          * If construction fails, already-constructed members are destroyed
+          */
+        ~Application() = default;
 
-        // Initialize components in the required sequence
+        /*
+         * Initialize components in the required sequence
+         * Each component remains responsible for initializing its own resources.
+         */ 
         void initialize();
         // Execute the main loop
         void run();
@@ -38,18 +49,14 @@
         void shutdown();
 
     private:
-    /*
-        * Construction follows declaration order
-        * Destruction follows reverse declaration order
-        * No explicit delete is necessary
-        * If construction fails, already-constructed members are destroyed
-        */ 
-        Window window;
-        Input input;
-        Renderer renderer;
-        Game game;
 
-        bool initialized = false;
+        Window window_;
+        Input input_;
+        Renderer renderer_;
+        Game game_;
+
+        // Prevents accidentally starting the main loop before initialization.
+        bool initialized_ = false;
     };
 
  }
