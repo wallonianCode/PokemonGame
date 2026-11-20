@@ -60,18 +60,24 @@ namespace PokemonEngine
         glfwMakeContextCurrent(this->window_);
     }
 
+
     bool Window::isOpen() const
     {
-        return glfwWindowShouldClose(this->window_);
+        return ! glfwWindowShouldClose(this->window_);
     }
+
 
     void Window::pollEvents()
     {
-
+        /**
+         * Processes pending events and invoke any pending callbacks registered for them.
+         */
+        glfwPollEvents();
     }
+
 
     void Window::swapBuffers()
     {
-
+        glfwSwapBuffers(this->window_);
     }
 }
