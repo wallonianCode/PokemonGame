@@ -4,9 +4,9 @@ namespace PokemonEngine
 {
     Window::~Window()
     {
-        if (window != nullptr)
+        if (this->window_ != nullptr)
         {
-            glfwDestroyWindow(window);
+            glfwDestroyWindow(this->window_);
         }
 
         glfwTerminate();
@@ -63,7 +63,7 @@ namespace PokemonEngine
 
     bool Window::isOpen() const
     {
-        return ! glfwWindowShouldClose(this->window_);
+        return !glfwWindowShouldClose(this->window_);
     }
 
 

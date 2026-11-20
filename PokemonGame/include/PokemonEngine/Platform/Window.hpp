@@ -101,7 +101,7 @@ namespace PokemonEngine
         void swapBuffers();
 
     private:
-        GLFWwindow* window = nullptr;
+        GLFWwindow* window_ = nullptr;
 };
 
 }
