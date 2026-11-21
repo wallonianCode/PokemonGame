@@ -24,3 +24,6 @@ build-*/
 # Operating system
 Thumbs.db
 .DS_Store
+
+# Compilation Database
+compile_commands.json

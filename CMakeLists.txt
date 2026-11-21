@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.14)
 
 project(FEMSolver LANGUAGES CXX)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+
 # Compile C++ code using the C++20 language standard
 set(CMAKE_CXX_STANDARD 20)
 # Do not allow CMake to spontaneously decay to an older standards as the one specified.
