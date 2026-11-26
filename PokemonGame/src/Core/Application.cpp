@@ -57,6 +57,4 @@ namespace PokemonEngine
                  << glGetString(GL_VERSION) << '\n';
     }
 
-
-
 }

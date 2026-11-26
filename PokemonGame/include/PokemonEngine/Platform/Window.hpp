@@ -6,7 +6,11 @@
 #ifndef WINDOW_H
 #define WINDOW_H
 
+//include glad first because you glad includes itself an OpenGL headers
+//and double-checks for the 
+#include <glad/gl.h>
 #include <GLFW/glfw3.h>
+
 #include <stdexcept>
 
 /** 
