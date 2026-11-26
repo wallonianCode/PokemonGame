@@ -12,6 +12,7 @@
  #define APPLICATION_H
 
  #include <stdexcept>
+ #include <iostream>
 
  #include "../Platform/Window.hpp"
  #include "../Game/Game.hpp"
@@ -49,6 +50,7 @@
         void shutdown();
 
     private:
+        void print_opengl_infos();
 
         Window window_;
         Input input_;

@@ -58,6 +58,23 @@ namespace PokemonEngine
          *          associated with that context.  
          */
         glfwMakeContextCurrent(this->window_);
+
+        // Initialize GLAD.
+        if (!gladLoadGL(glfwGetProcAddress))
+        {
+            glfwDestroyWindow(window_);
+            window_ = nullptr;
+            glfwTerminate();
+            throw std::runtime_error("Failed to create GLAD window.");
+        }
+
+
+        const int version = gladLoadGL(glfwGetProcAddress);
+
+        if (version == 0)
+        {
+          throw std::runtime_error("Failed to initialize GLAD.");
+        }
     }
 
 

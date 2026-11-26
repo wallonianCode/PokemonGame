@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.14)
 
-project(FEMSolver LANGUAGES CXX)
+# GLAD is written in C
+project(PokemonEngine LANGUAGES C CXX)
 
 # Compile C++ code using the C++20 language standard
 set(CMAKE_CXX_STANDARD 20)
@@ -83,6 +84,63 @@ if (NOT TARGET glfw)
     message(STATUS "GLFW include directories: ${GLFW_INCLUDES}")
 endif()
 
+
+# Download GLAD 2
+# GLAD give access to OpenGL functions otherwise not available through 
+# the OpenGL Windows/Linux API.
+# OpenGL functions such as glClear(), glCreateShader() and 
+# glBindVertexArray() through function pointers loaded from the 
+# graphics driver.
+FetchContent_Declare(
+    glad
+    GIT_REPOSITORY https://github.com/Dav1dde/glad.git
+    GIT_TAG        v2.0.8
+    GIT_SHALLOW    TRUE
+)
+
+FetchContent_MakeAvailable(glad)
+
+# Include GLAD's CMake integration, which is located in the cmake 
+# directory of glad project.
+add_subdirectory("${glad_SOURCE_DIR}/cmake" glad_cmake)
+
+# Generate an OpenGL 3.3 Core Profile loader
+#[[
+    GLAD is the code generator and Cmake integration
+    GLAD is a function loader for OpenGL: it retrieves the memory addresses 
+    of functions provided by an external library or system at runtime and makes 
+    them available to your application through function pointers.
+    glad_add_library() tells GLAD which OpenGL API to generate,
+    which options to enable, and how to expose the generated code 
+    as a CMake target.
+
+    - glad_gl_core_33:  name of the CMake target that GLAD will create.
+      (arbitrarily chosen)
+    - STATIC: the library type.
+        -> Static lib: code is incorporated into the executable during linking.
+        -> Shared lib: code resides in a separate dynamic library loaded at runtime.
+        -> Module: a dynamically loadable module, typically used for plugins
+        -> Interface: target that provides its own usage requirements but does not 
+                      compile its own library.
+    - REPRODUCIBLE: option that controls how GLAD obtains the OpenGL specifications
+                    used to generate its code.
+                    The OpenGL specifications in question define which 
+                    functions, constants, types & extensions belong to each API version.
+                    REPRODUCIBLE: GLAD is not allowed to fetch the latest specifications from 
+                                  Khronos when generating its source files.
+                                  Instead, the specifications bundled with GLAD are used.
+    - LOADER: generate the runtime function-loading mechanism.
+              
+]]
+glad_add_library(
+    glad_gl_core_33
+    STATIC
+    REPRODUCIBLE
+    LOADER
+    API gl:core=3.3
+)
+
+
 # Windows runtime settings for GoogleTest
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 
@@ -97,6 +155,8 @@ FetchContent_MakeAvailable(googletest)
 
 # Enables CTest testing support in the build directory
 enable_testing()
+
+
 
 # PokemonGame is a logical executable target.
 # The actual executable will be created during the build process.
@@ -142,11 +202,13 @@ target_compile_options(PokemonGame PRIVATE
 
 
 # Defining build targets
-add_executable(app PokemonGame/src/main.cpp)
+add_executable(app PokemonGame/src/main.cpp)   
 
 target_link_libraries(PokemonGame
-    PUBLIC glfw
-)     
+    PUBLIC
+        glfw
+        glad_gl_core_33
+)
 
 target_link_libraries(app
     PRIVATE

@@ -21,9 +21,17 @@ namespace PokemonEngine
 
     void Application::run()
     {
+ 
+
         while (this->window_.isOpen())
         {
             this->window_.pollEvents();
+
+            //Test OpenGL initialization
+            glClearColor(0.2f, 0.3f, 0.8f, 1.0f);
+            glClear(GL_COLOR_BUFFER_BIT);
+
+     
 
             //TODO : update game logic, render current frame.
 
@@ -33,6 +41,22 @@ namespace PokemonEngine
 
     void Application::shutdown()
     {
+        
     }
+
+    
+    void Application::print_opengl_infos()
+    {
+       std::cout << "OpenGL Vendor: "
+                 << glGetString(GL_VENDOR) << '\n';
+
+       std::cout << "OpenGL Renderer: "
+                 << glGetString(GL_RENDERER) << '\n';
+
+       std::cout << "OpenGL Version: "
+                 << glGetString(GL_VERSION) << '\n';
+    }
+
+
 
 }
