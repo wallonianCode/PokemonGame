@@ -75,6 +75,8 @@ namespace PokemonEngine
         {
           throw std::runtime_error("Failed to initialize GLAD.");
         }
+
+
     }
 
 
@@ -96,5 +98,33 @@ namespace PokemonEngine
     void Window::swapBuffers()
     {
         glfwSwapBuffers(this->window_);
+    }
+
+    std::pair<int, int> Window::get_frame_buffer_size() const
+    {
+        int width;
+        int height;
+
+        if (this->window_ == nullptr)
+        {
+          throw std::runtime_error("Window has not been initialized");
+        }
+
+        glfwGetFramebufferSize(window_, &width, &height);
+
+        return {width, height};
+    }
+
+
+    void Window::set_user_pointer(void* pointer)
+    {
+        glfwSetWindowUserPointer(window_, pointer);
+    }
+
+    void Window::set_framebuffer_size_callback(
+        GLFWframebuffersizefun callback
+    )
+    {
+        glfwSetFramebufferSizeCallback(window_, callback);
     }
 }

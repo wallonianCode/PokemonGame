@@ -2,6 +2,8 @@
 
 namespace PokemonEngine
 {
+    Application::Application() : window_(), renderer_(window_) {}
+
     void Application::initialize()
     {
         if (this->initialized_)
@@ -13,7 +15,13 @@ namespace PokemonEngine
 
         // separates object construction from resource initialization
         this->window_.initialize(1280, 720, "Pokemon Game");
+        this->renderer_.initialize();
 
+        window_.set_user_pointer(this);
+        window_.set_framebuffer_size_callback(
+            &Application::framebuffer_size_callback
+        );
+        //this->window_.set_user_pointer(this);
         //TODO init renderer, game & input
         this->initialized_ = true;
 
@@ -21,15 +29,15 @@ namespace PokemonEngine
 
     void Application::run()
     {
- 
-
         while (this->window_.isOpen())
         {
             this->window_.pollEvents();
 
-            //Test OpenGL initialization
-            glClearColor(0.2f, 0.3f, 0.8f, 1.0f);
-            glClear(GL_COLOR_BUFFER_BIT);
+            // clear the previous frame.
+            this->renderer_.clear();
+            // render the current frame.
+            this->renderer_.render();
+      
 
      
 
@@ -43,6 +51,25 @@ namespace PokemonEngine
     {
         
     }
+
+
+    void Application::framebuffer_size_callback(
+        GLFWwindow* window,
+        int width, 
+        int height)
+    {
+        auto* application = static_cast<Application*>(
+            glfwGetWindowUserPointer(window)
+        );
+
+        if (application == nullptr)
+        {
+            return;
+        }
+
+        application->renderer_.update_viewport(width, height);
+    }
+    
 
     
     void Application::print_opengl_infos()

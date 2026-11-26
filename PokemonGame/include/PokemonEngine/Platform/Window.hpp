@@ -12,6 +12,7 @@
 #include <GLFW/glfw3.h>
 
 #include <stdexcept>
+#include <iostream>
 
 /** 
   * This class cannot be a singleton because in this case,
@@ -103,6 +104,24 @@ namespace PokemonEngine
         bool isOpen() const;
         void pollEvents();
         void swapBuffers();
+
+        std::pair<int, int> get_frame_buffer_size() const;
+
+        /**
+         * The GLFW user pointer let us associate an arbitrary pointer
+         * with a GLFWwindow and retrieve it whenever we receive that 
+         * window's handle.
+         * 
+         * Pointing to the owner of the window is a common and particularly 
+         * useful pattern. It allows callbacks to access the application's 
+         * state without requiring global variables or singleton objects.
+         */
+        void set_user_pointer(void* pointer);
+
+        // called upon frame buffer resizing
+        void set_framebuffer_size_callback(
+            GLFWframebuffersizefun callback
+        );
 
     private:
         GLFWwindow* window_ = nullptr;

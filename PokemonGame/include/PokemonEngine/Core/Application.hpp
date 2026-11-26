@@ -14,6 +14,7 @@
  #include <stdexcept>
  #include <iostream>
 
+
  #include "../Platform/Window.hpp"
  #include "../Game/Game.hpp"
  #include "../Input/Input.hpp"
@@ -31,7 +32,7 @@
     {
     public:
         // Construct the application and its components
-        Application() = default;
+        Application();
         /**
           * A default destructor destroys the members automatically, 
           * in reverse declaration order.
@@ -48,6 +49,19 @@
         void run();
         // Explicitely shut down components in the required sequence.
         void shutdown();
+
+        /*
+         * a static method does not implicitly receive a 'this' pointer 
+         * as regular methods and threfore respects a callback's signature.
+         * 
+         * GLFW handles the event.
+         * The callback recovers the Application instance through the user pointer.
+         * The application delegates the work to the appropriate component.
+         */
+        static void framebuffer_size_callback(
+            GLFWwindow*,
+            int width, 
+            int height);
 
     private:
         void print_opengl_infos();

@@ -6,15 +6,54 @@
  #ifndef RENDERER_H
  #define RENDERER_H
 
- namespace PokemonGame 
+ #include <glad/gl.h>
+ #include <GLFW/glfw3.h>
+ #include "..\Platform\Window.hpp"
+ 
+ namespace PokemonEngine
  {
     class Renderer
     {
     public:
+        /**
+          * Because the renderer constructor accepts only one 
+          * argument, C++ can use it for implicit conversions.
+          * For example:
+          * Renderer renderer = window.
+          * The renderer would be correctly constructed, but this 
+          * otherwise valid semantics would be confusing.
+          */
+        explicit Renderer(const Window& window);
         void initialize();
         void clear();
         void render();
+        void update_viewport(const int, const int);
+        
+    private:
+        /**
+         * Reference to an existing Window object.
+         * The renderer cannot modify the referenced object through 
+         * the reference.
+         * A double && reference would have meant an object whose 
+         * resources might be exploited. (An object that might be 
+         * moved from).
+         * 
+         * A reference enforces the following:
+         *  - A Renderer must be associated with an existing Window.
+         *  - The reference cannot be null.
+         *  - The reference cannot be reassigned to refer to another object.
+         *  - The renderer does not own the window.
+         * With a pointer, we would need to check on every access the 
+         * validity of the pointed object. A pointer only makes sense 
+         * if the window is genuinely optional.
+         * 
+         * The fact that a reference cannot be null is an object invariant:
+         * this is a condition that must hold whenever an object is accessible to 
+         * its users.
+         */
+        const Window& window_;
     };
+   
 
 };
 
