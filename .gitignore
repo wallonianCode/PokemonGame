@@ -20,6 +20,8 @@ build-*/
 # Temporary files
 *.tmp
 *.log
+*.swp
+.cache/
 
 # Operating system
 Thumbs.db
