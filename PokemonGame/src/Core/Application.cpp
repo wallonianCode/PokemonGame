@@ -29,23 +29,31 @@ namespace PokemonEngine
 
     void Application::run()
     {
+				std::chrono::steady_clock::time_point start, end;
+				std::chrono::duration<double> diff;
+
         while (this->window_.isOpen())
         {
+		 		  	start = std::chrono::steady_clock::now();
+
             this->window_.pollEvents();
 
             // clear the previous frame.
             this->renderer_.clear();
             // render the current frame.
-            this->renderer_.render();
-      
-
-     
+            this->renderer_.render(); 
 
             //TODO : update game logic, render current frame.
 
             this->window_.swapBuffers();
+						
+						end = std::chrono::steady_clock::now();
+						diff = end - start;
         }
-    }
+
+				std::cout << "Frame rate: " << 1.0f/diff.count() << std::endl;
+		}
+
 
     void Application::shutdown()
     {

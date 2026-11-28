@@ -13,7 +13,7 @@
 
  #include <stdexcept>
  #include <iostream>
-
+ #include <chrono>
 
  #include "../Platform/Window.hpp"
  #include "../Game/Game.hpp"

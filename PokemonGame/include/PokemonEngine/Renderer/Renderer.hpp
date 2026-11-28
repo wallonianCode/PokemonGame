@@ -8,7 +8,7 @@
 
  #include <glad/gl.h>
  #include <GLFW/glfw3.h>
- #include "..\Platform\Window.hpp"
+ #include "../Platform/Window.hpp"
  
  namespace PokemonEngine
  {
