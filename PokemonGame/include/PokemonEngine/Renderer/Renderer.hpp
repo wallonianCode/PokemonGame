@@ -52,6 +52,17 @@
          * its users.
          */
         const Window& window_;
+
+				/*
+				 * Identifier of the current vertex buffer object.
+				 * The vertex buffer object contains copies of graphical data.
+				 * Graphical data are any geometric element added (rectangles etc)
+				 * Graphical data are first created and exist on the CPU memory.
+				 * The VBO exists on the GPU memory in order to be easily accessed 
+				 * by the graphic card.
+				 */
+				GLuint vbo_id_ = 0;
+				GLuint vao_id_ = 0;
     };
    
 
