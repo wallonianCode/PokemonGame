@@ -27,97 +27,123 @@ namespace PokemonEngine
         // Set the default background color.
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 
-				/*
-				 * define the vertex data
-				 *
-				 */
-				const float vertices[] = {
-					-0.5f, -0.5f,
-					0.5f,  -0.5f,
-					0.0f,  0.5f
-				};
+		/*
+			* define the vertex data
+			*
+			*/
+		const float vertices[] = {
+			-0.5f, -0.5f,
+			0.5f,  -0.5f,
+			0.0f,  0.5f
+		};
 
-				glGenBuffers(1, &vbo_id_);
-				/*
-				 * GL_ARRAY_BUFFER is an OpenGL-defined binding point 
-				 * that represents an access to a buffer object.
-				 * The binding point describes how the buffer is gonna be 
-				 * used.
-				 * GL_ARRAY_BUFFER Stores vertex attributes, such as positions,
-				 *                 colors and texture coordinates.
-				 * GL_ELEMENT_ARRAY_BUFFER Stores indices specifying the order
-				 *                         in which vertices are referenced 
-				 *                         when drawing geometry.
-				 * GL_UNIFORM_BUFFER Stores uniform data shared between shaders
-				 *                   or shader programs.
-				 * GL_PIXEL_PACK_BUFFER Stores pixel data when reading pixels 
-				 * 										  from OpenGL.
-				 * ...
-				 *
-				 * A binding represents a state change in OpenGL.
-				 */
-				glBindBuffer(GL_ARRAY_BUFFER, vbo_id_);
+		glGenBuffers(1, &vbo_id_);
+		/*
+			* GL_ARRAY_BUFFER is an OpenGL-defined binding point 
+			* that represents an access to a buffer object.
+			* The binding point describes how the buffer is gonna be 
+			* used.
+			* GL_ARRAY_BUFFER Stores vertex attributes, such as positions,
+			*                 colors and texture coordinates.
+			* GL_ELEMENT_ARRAY_BUFFER Stores indices specifying the order
+			*                         in which vertices are referenced 
+			*                         when drawing geometry.
+			* GL_UNIFORM_BUFFER Stores uniform data shared between shaders
+			*                   or shader programs.
+			* GL_PIXEL_PACK_BUFFER Stores pixel data when reading pixels 
+			* 										  from OpenGL.
+			* ...
+			*
+			* A binding represents a state change in OpenGL.
+			*/
+		glBindBuffer(GL_ARRAY_BUFFER, vbo_id_);
 
-				/*
-				 * Upload the vertex data.
-				 * GL_STATIC_DRAW: 
-				 * 		STATIC: the buffer's data are either specified once
-				 *            or very infrequently modified.
-				 *    DRAW: Use the buffer's data for rendering operations. 
-				 */
-				glBufferData(
-						GL_ARRAY_BUFFER,
-						sizeof(vertices),
-						vertices,
-						GL_STATIC_DRAW
-				);
+		/*
+			* Upload the vertex data.
+			* GL_STATIC_DRAW: 
+			* 		STATIC: the buffer's data are either specified once
+			*            or very infrequently modified.
+			*    DRAW: Use the buffer's data for rendering operations. 
+			*/
+		glBufferData(
+				GL_ARRAY_BUFFER,
+				sizeof(vertices),
+				vertices,
+				GL_STATIC_DRAW
+		);
 
-				/*
-				 * The VAO (Vertex Attribute Object) 
-				 * represents a configuration we append to a specific VBO. 
-				 * 	- Each vertex has two attributes
-				 * 	- The attributes are of type float.
-				 * 	- The first value represents the X coordinates
-				 * 	- ...
-				 * 	- Associated RGB values
-				 * 	- Associated texture coordinates.
-				 * 	- Normal vectors
-				 * 	- etc.
-				 *
-				 * We may reuse the same VBO with different attribute 
-				 * configurations.
-				 */
-				glGenVertexArrays(1, &vao_id_);
-				/*
-				 * Makes out of a particular VAO the active VAO in the current 
-				 * OpenGL context. 
-				 * This means selecting the VAO whose configuration you want to 
-				 * modify or use.
-				 */
-				glBindVertexArray(vao_id_);
-				
-				/*
-				 * 2:	OpenGL interpets the components of the vertices 
-				 * 					 present in the VBO as pairs.
-				 * GL_Float: OpenGL does not interpret the original C++ 
-				 * 					 declaration of the vertices as a permanent 
-				 * 					 description of buffer's contents.
-				 * 					 Only the bites corresponding to the vertices's
-				 * 					 memory usage are copied into the VBO buffer.
-				 * 					 The C++ type information associated with the 
-				 * 					 original array are not retained!
-				 *
-				 */
-			  glVertexAttribPointer(
-						0,
-						2,
-						GL_FLOAT,
-						GL_FALSE,
-						2* sizeof(float),
-						(void*)0
-				);
+		/*
+			* The VAO (Vertex Attribute Object) 
+			* represents a configuration we append to a specific VBO. 
+			* 	- Each vertex has two attributes
+			* 	- The attributes are of type float.
+			* 	- The first value represents the X coordinates
+			* 	- ...
+			* 	- Associated RGB values
+			* 	- Associated texture coordinates.
+			* 	- Normal vectors
+			* 	- etc.
+			*
+			* We may reuse the same VBO with different attribute 
+			* configurations.
+			*
+			* OpenGL expects the vertex data to be stored in a buffer as a sequence of 
+			* bytes - it does not inherently know which bytes represent positions, colours,
+			* texture coordinates, or anything else.
+			*/
+		glGenVertexArrays(1, &vao_id_);
+		/*
+			* Makes out of a particular VAO the active VAO in the current 
+			* OpenGL context. 
+			* This means selecting the VAO whose configuration you want to 
+			* modify or use.
+			*/
+		glBindVertexArray(vao_id_);
+		
+		/*
+			* 0: Identifier that OpenGL uses to distinguish between different attributes
+			*	 associated with the vertices.
+			*	 For example Id 0 -> describe positional information
+			*                Id 1 -> describe the colour to be associated with each vertex
+			*    OpenGL does not need to know the semantic meaning of an attribute.
+			*	 The shader program establishes that meaning.
+			* 2:	OpenGL interpets the components of the vertices 
+			* 					 present in the VBO as pairs.
+			* GL_Float: OpenGL does not interpret the original C++ 
+			* 					 declaration of the vertices as a permanent 
+			* 					 description of buffer's contents.
+			* 					 Only the bites corresponding to the vertices's
+			* 					 memory usage are copied into the VBO buffer.
+			* 					 The C++ type information associated with the 
+			* 					 original array are not retained!
+			* GL_FALSE: Normalization is disabled. 
+			*           Normalizing means converting values to maintain them in the range [0,1]
+			*			of type float.
+			* 2*size_of(float): Stride. Specifies the distance, in bytes, between the beginning
+			*					of two consecutive attributes belonging to successive vertices.
+			*					We could have set it to 0: 0 means that the data are tightly 
+			*					packed, and OpenGL would be able to compute the stride automatically
+			*					out of this information.
+			*					Data would not be densely packed should we, for example, add a third 
+			*                   unused value to each vertex. {0.5f, -0.5f, 0.0f}...
+			* (void*)0:	Specifies the offset in bytes from the beginning of the currently bound VBO 
+			*			to the first component of the attribute.
+			*			The offset is applied to the beginning of each vertex. The stride tells 
+			*			OpenGL how far to advance to find the corresponding attribute in the next vertex.
+			*			
+			*			Address = Buffer base address + n x Stride + Offset
+			*
+			*/
+		glVertexAttribPointer(
+				0, // vertex attribute index 0
+				2,
+				GL_FLOAT,
+				GL_FALSE,
+				2* sizeof(float),
+				(void*)0
+		);
 
-				glEnableVertexAttribArray(0);
+		glEnableVertexAttribArray(0);
     }
 
 
@@ -137,12 +163,22 @@ namespace PokemonEngine
 
     void Renderer::render()
     {
-			  glBindVertexArray(vao_id_);
-				glDrawArrays(GL_TRIANGLES, 0, 3);
-				// vertex shader to process the vertex positions
-				// fragment shader to determine the colour of the pixels
+		glBindVertexArray(vao_id_);
+		/**
+		 * GL_TRIANGLES		Interpret every group of three vertices as a triangle.
+		 * 0				Start with the first index
+		 * 3				Draw three vertices.
+		 */
+		glDrawArrays(GL_TRIANGLES, 0, 3);
+		// vertex shader to process the vertex positions
+		/*
+		 * Vertex shader: small program executed by the GPU for each vertex submitted for rendering.
+		 * 				  Its primary responsibility is to transform vertex positiions into the coordinate
+	     *				  system expected by OpenGL's rendering pipeline.
+		 */
+		// fragment shader to determine the colour of the pixels
 
-				// Later on:
+		// Later on:
 
         // Background rendering
         // Sprite rendering
