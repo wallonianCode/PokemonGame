@@ -35,6 +35,8 @@
         void update_viewport(const int, const int);
         
     private:
+
+        bool check_shader_compilation(GLuint shader);
         /**
          * Reference to an existing Window object.
          * The renderer cannot modify the referenced object through 

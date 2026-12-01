@@ -200,7 +200,15 @@ namespace PokemonEngine
 		glShaderSource(fragment_shader, 1, &fragment_src, nullptr);
 		// compile the source
 		glCompileShader(vertex_shader);
+
+		GLint success = GL_FALSE;
+
+		glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &success);
+		this->check_shader_compilation(vertex_shader);
+
 		glCompileShader(fragment_shader);
+		this->check_shader_compilation(fragment_shader);
+
 
 		/**
 		  * create the program object
@@ -278,4 +286,36 @@ namespace PokemonEngine
 
         std::cout << "Updated viewport: " << width << ", " << height << std::endl;
     }
+
+
+	bool Renderer::check_shader_compilation(GLuint shader)
+	{
+		GLint success = GL_FALSE;
+		glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+
+		if (success == GL_FALSE)
+		{
+			GLint log_length = 0;
+			glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &log_length);
+
+			if (log_length > 0)
+			{
+				std::vector<GLchar> info_log(log_length);
+
+				glGetShaderInfoLog(
+					shader,
+					log_length,
+					nullptr,
+					info_log.data()
+				);
+
+				std::cerr << info_log.data() << '\n';
+			}
+
+			return false;
+		}
+
+		return true;
+	}
+	
 }
