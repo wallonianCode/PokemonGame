@@ -8,6 +8,11 @@
 
  #include <glad/gl.h>
  #include <GLFW/glfw3.h>
+
+ #include <fstream>
+ #include <sstream>
+ #include <string>
+
  #include "../Platform/Window.hpp"
  
  namespace PokemonEngine
@@ -63,6 +68,7 @@
 				 */
 				GLuint vbo_id_ = 0;
 				GLuint vao_id_ = 0;
+        GLuint shader_program_index_ = 0;
     };
    
 

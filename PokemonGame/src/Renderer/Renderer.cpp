@@ -144,7 +144,85 @@ namespace PokemonEngine
 		);
 
 		glEnableVertexAttribArray(0);
-    }
+
+		/**
+		  * Loads the shader's path.
+		  */
+
+		const std::string vertex_shader_path = "PokemonGame/shaders/triangle.vert",
+						  fragment_shader_path = "PokemonGame/shaders/triangle.frag";
+		
+		std::ifstream vertex_shader_file(vertex_shader_path),
+					  fragment_shader_file(fragment_shader_path);
+
+		if (!vertex_shader_file.is_open())
+		{
+			throw std::runtime_error("Failed to load the vertex shader at: " + vertex_shader_path);
+		}
+
+		if (!fragment_shader_file.is_open())
+		{
+			throw std::runtime_error("Failed to load the fragment shader at: " + fragment_shader_path);
+		}
+
+
+		/*
+		 * Vertex shader: small program executed by the GPU for each vertex submitted for rendering.
+		 * 				  Its primary responsibility is to transform vertex positiions into the coordinate
+	     *				  system expected by OpenGL's rendering pipeline.
+		 * An OpenGL shader object encapsulates the vertex shader's source code and its compiled
+		 * representation.
+		 * 	-> Shader Object: represents one shader stage, such as as a vertex/fragment shader.
+		 *  -> Program Object: combines compiled shaders into an executable program usable for rendering.
+		 */
+		std::stringstream vertex_shader_stream,
+						  fragment_shader_stream;
+
+	 	vertex_shader_stream << vertex_shader_file.rdbuf();
+		fragment_shader_stream << fragment_shader_file.rdbuf();
+
+		std::string vertex_shader_source = vertex_shader_stream.str(),
+					fragment_shader_source = fragment_shader_stream.str();
+
+		const char* vertex_src = vertex_shader_source.c_str();
+		const char* fragment_src = fragment_shader_source.c_str();
+
+		/** 
+		  * shader object creation
+		  */
+		GLuint vertex_shader = glCreateShader(GL_VERTEX_SHADER);
+		GLuint fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
+
+		/**
+		  * A shader object has a specific stage, such as vertex, fragment or geometry.
+		  */
+		glShaderSource(vertex_shader, 1, &vertex_src, nullptr);
+		glShaderSource(fragment_shader, 1, &fragment_src, nullptr);
+		// compile the source
+		glCompileShader(vertex_shader);
+		glCompileShader(fragment_shader);
+
+		/**
+		  * create the program object
+		  * A program might contain multiple shader stages, provided their interfaces are 
+		  * compatible.
+		  */
+		shader_program_index_ = glCreateProgram();
+
+		// attach the compiled shader objects to the newly created (still empty) program
+		glAttachShader(shader_program_index_, vertex_shader);
+		glAttachShader(shader_program_index_, fragment_shader);
+		
+		/**
+		  * link the different shaders attached to the program as compiled files, together.
+		  * Checks that the stages can work together, including compatibility between their 
+		  * inputs & outputs.
+		  */ 
+		glLinkProgram(shader_program_index_);
+		
+
+		// ...
+	}
 
 
     void Renderer::clear()
@@ -161,6 +239,7 @@ namespace PokemonEngine
 				glDeleteBuffers(1, &vbo_id_);
     }
 
+
     void Renderer::render()
     {
 		glBindVertexArray(vao_id_);
@@ -171,11 +250,11 @@ namespace PokemonEngine
 		 */
 		glDrawArrays(GL_TRIANGLES, 0, 3);
 		// vertex shader to process the vertex positions
-		/*
-		 * Vertex shader: small program executed by the GPU for each vertex submitted for rendering.
-		 * 				  Its primary responsibility is to transform vertex positiions into the coordinate
-	     *				  system expected by OpenGL's rendering pipeline.
-		 */
+		glUseProgram(shader_program_index_);
+
+
+	
+
 		// fragment shader to determine the colour of the pixels
 
 		// Later on:
