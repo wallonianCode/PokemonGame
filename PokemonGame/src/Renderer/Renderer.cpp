@@ -17,7 +17,6 @@ namespace PokemonEngine
           *  usage of a structured binding for quality.
           *  auto to avoid repeating the type uselessly. The binding is explicit enough.
           */
-        // 
         const auto [width, height] = 
 					window_.get_frame_buffer_size();
 			  
@@ -28,9 +27,9 @@ namespace PokemonEngine
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 
 		/*
-			* define the vertex data
-			*
-			*/
+		 * define the vertex data
+		 *
+		 */
 		const float vertices[] = {
 			-0.5f, -0.5f,
 			0.5f,  -0.5f,
@@ -201,9 +200,7 @@ namespace PokemonEngine
 		// compile the source
 		glCompileShader(vertex_shader);
 
-		GLint success = GL_FALSE;
 
-		glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &success);
 		this->check_shader_compilation(vertex_shader);
 
 		glCompileShader(fragment_shader);
@@ -228,7 +225,6 @@ namespace PokemonEngine
 		  */ 
 		glLinkProgram(shader_program_index_);
 		
-
 		// ...
 	}
 
@@ -250,20 +246,20 @@ namespace PokemonEngine
 
     void Renderer::render()
     {
+		glClear(GL_COLOR_BUFFER_BIT);
+
+		// vertex shader to process the vertex positions
+		glUseProgram(shader_program_index_);
 		glBindVertexArray(vao_id_);
+		
+	
 		/**
 		 * GL_TRIANGLES		Interpret every group of three vertices as a triangle.
 		 * 0				Start with the first index
 		 * 3				Draw three vertices.
 		 */
 		glDrawArrays(GL_TRIANGLES, 0, 3);
-		// vertex shader to process the vertex positions
-		glUseProgram(shader_program_index_);
-
-
 	
-
-		// fragment shader to determine the colour of the pixels
 
 		// Later on:
 
@@ -273,10 +269,11 @@ namespace PokemonEngine
         // UI rendering (dialogue boxes, menus, interface elements...)
     }
 
+
     // retrieves the current framebuffer dimensions and updates the viewport.
     void Renderer::update_viewport(const int width, const int height)
     {
-       //framebuffer is null. This corresponds for example to a minimized window.
+        //framebuffer is null. This corresponds for example to a minimized window.
         if (width <= 0 || height <= 0)
         {
             // in this case, the default viewport is kept.
@@ -288,7 +285,7 @@ namespace PokemonEngine
     }
 
 
-	bool Renderer::check_shader_compilation(GLuint shader)
+	bool Renderer::check_shader_compilation(const GLuint shader)
 	{
 		GLint success = GL_FALSE;
 		glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
@@ -304,6 +301,54 @@ namespace PokemonEngine
 
 				glGetShaderInfoLog(
 					shader,
+					log_length,
+					nullptr,
+					info_log.data()
+				);
+
+				std::cerr << info_log.data() << '\n';
+			}
+
+			return false;
+		}
+
+		return true;
+	}
+
+
+	bool Renderer::check_program_linking(const GLuint program)
+	{
+		GLint success = GL_FALSE;
+		glGetProgramiv(program, GL_LINK_STATUS, &success);
+
+		if (success == GL_FALSE)
+		{
+			GLint log_length = 0;
+			glGetProgramiv(program, GL_INFO_LOG_LENGTH, &log_length);
+
+			if (log_length > 0)
+			{
+				std::vector<GLchar> info_log(log_length);
+				/*
+				 * log_length: the maximum number of character the function 
+				 *             is allowed to write into the output buffer.
+				 *             -> this parameter allows the function to compute 
+				 * 				  how much memory has to be allocated for the 
+				 * 				  information log.
+				 * nullptr:    actually written_length, this is an output parameter 
+				 *             of type GLsizei, which stores the actual number of 
+				 *             characters written into the buffer.
+				 * info_log.data(): a pointer to the memory area into which OpenGL
+				 *                  will write the information log 
+				 * 					( Destination buffer for the information log ).
+				 * 			-> std::vector::data() returns a pointer to the beginning 
+				 *             of the memory block containing the vector's elements.
+				 *             Unlike begin(), this member function returns a pointer 
+				 * 			   that is a direct memory address. Furthermore, 
+				 * 			   glGetProgramInfoLog() expects a raw pointer.
+				 */
+				glGetProgramInfoLog(
+					program,
 					log_length,
 					nullptr,
 					info_log.data()

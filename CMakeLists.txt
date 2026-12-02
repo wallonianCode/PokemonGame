@@ -282,3 +282,26 @@ target_link_libraries(app
 ]]
 
 
+#[[
+    cmake -B .\build\ -LAH | Select-String "CMAKE_GENERATOR:"
+
+    This command lists all cache variables, included the advanced ones,
+    together with their descriptions. Then select out of them the 
+    CMAKE_GENERATOR.
+
+    -L: List cached CMake variables
+    -A: Include advanced variables in the listing.
+    -H: Include help descriptions for the variables.
+
+    In this case, this command does not necessarily give any answer back:
+    CMAKE_GENERATOR is not necessarily displayed in that listing because 
+    it is a special generator-selection variable rather than an ordinary 
+    cached configuration variable.
+]]
+
+#[[
+  cmake -S . -B build-ninja -G Ninja -DCMAKE_BUILD_TYPE=Debug
+
+  -> Configure the Ninja build.
+]]
+

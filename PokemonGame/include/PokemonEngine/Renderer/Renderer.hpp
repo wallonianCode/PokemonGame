@@ -12,6 +12,8 @@
  #include <fstream>
  #include <sstream>
  #include <string>
+ 
+ #include <vector>
 
  #include "../Platform/Window.hpp"
  
@@ -36,7 +38,8 @@
         
     private:
 
-        bool check_shader_compilation(GLuint shader);
+        bool check_shader_compilation(const GLuint shader);
+        bool check_program_linking(const GLuint program);
         /**
          * Reference to an existing Window object.
          * The renderer cannot modify the referenced object through 

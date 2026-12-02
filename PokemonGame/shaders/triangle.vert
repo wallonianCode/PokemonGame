@@ -21,7 +21,7 @@ void main()
      * The vertices positions are translated into homogeneous coordinates
      *  (x,y) -> (x,y,z,w)
      *  w : homogeneous coordinate, used in perspective transformations
-     *      W = 1 means there is no perspective scaling.
+     *      W = 1 means there is no perspective scaling applied by the homogeneous divide.
      */
     gl_Position = vec4(aPos.x, aPos.y, 0.0, 1.0);
 }
