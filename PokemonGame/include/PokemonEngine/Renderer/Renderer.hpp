@@ -31,6 +31,7 @@
           * otherwise valid semantics would be confusing.
           */
         explicit Renderer(const Window& window);
+        ~Renderer();
         void initialize();
         void clear();
         void render();

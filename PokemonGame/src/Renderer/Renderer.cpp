@@ -4,6 +4,28 @@ namespace PokemonEngine
 {
     Renderer::Renderer(const Window& window) : window_(window) {}
 
+	Renderer::~Renderer()
+	{
+		/**
+		 * The shader gets essentially dumped and replaced only 
+		 * if new attributes are introduced into the VBO whose 
+		 * shading has been previously undefined. For example 
+		 * UV coordinates representing the addition of a texture.
+		 */
+    	glDeleteProgram(shader_program_index_);
+    	glDeleteBuffers(1, &vbo_id_);
+		/**
+		 * The VAO references the VBO through the vertex attribute 
+		 * configuration established by glVertexAttribPointer().
+		 * 
+		 * Destroying the vbo does not necessarily destroy its storage 
+		 * immediately: OpenGL retains the buffer object while it remains
+		 * referenced by a VAO. 
+		 */
+    	glDeleteVertexArrays(1, &vao_id_);
+	}
+
+
     void Renderer::initialize()
     {   /**
           * Window: operating-system Window created through GLFW
@@ -100,39 +122,41 @@ namespace PokemonEngine
 		glBindVertexArray(vao_id_);
 		
 		/*
-			* 0: Identifier that OpenGL uses to distinguish between different attributes
-			*	 associated with the vertices.
-			*	 For example Id 0 -> describe positional information
-			*                Id 1 -> describe the colour to be associated with each vertex
-			*    OpenGL does not need to know the semantic meaning of an attribute.
-			*	 The shader program establishes that meaning.
-			* 2:	OpenGL interpets the components of the vertices 
-			* 					 present in the VBO as pairs.
-			* GL_Float: OpenGL does not interpret the original C++ 
-			* 					 declaration of the vertices as a permanent 
-			* 					 description of buffer's contents.
-			* 					 Only the bites corresponding to the vertices's
-			* 					 memory usage are copied into the VBO buffer.
-			* 					 The C++ type information associated with the 
-			* 					 original array are not retained!
-			* GL_FALSE: Normalization is disabled. 
-			*           Normalizing means converting values to maintain them in the range [0,1]
-			*			of type float.
-			* 2*size_of(float): Stride. Specifies the distance, in bytes, between the beginning
-			*					of two consecutive attributes belonging to successive vertices.
-			*					We could have set it to 0: 0 means that the data are tightly 
-			*					packed, and OpenGL would be able to compute the stride automatically
-			*					out of this information.
-			*					Data would not be densely packed should we, for example, add a third 
-			*                   unused value to each vertex. {0.5f, -0.5f, 0.0f}...
-			* (void*)0:	Specifies the offset in bytes from the beginning of the currently bound VBO 
-			*			to the first component of the attribute.
-			*			The offset is applied to the beginning of each vertex. The stride tells 
-			*			OpenGL how far to advance to find the corresponding attribute in the next vertex.
-			*			
-			*			Address = Buffer base address + n x Stride + Offset
-			*
-			*/
+		* Tells OpenGL how to interpret a portion of the data stored in 
+		* the currently bound VBO as a particular vertex attribute.
+		* 0: Identifier that OpenGL uses to distinguish between different attributes
+		*	 associated with the vertices.
+		*	 For example Id 0 -> describe positional information
+		*                Id 1 -> describe the colour to be associated with each vertex
+		*    OpenGL does not need to know the semantic meaning of an attribute.
+		*	 The shader program establishes that meaning.
+		* 2:	OpenGL interpets the components of the vertices 
+		* 					 present in the VBO as pairs.
+		* GL_Float: OpenGL does not interpret the original C++ 
+		* 					 declaration of the vertices as a permanent 
+		* 					 description of buffer's contents.
+		* 					 Only the bites corresponding to the vertices's
+		* 					 memory usage are copied into the VBO buffer.
+		* 					 The C++ type information associated with the 
+		* 					 original array are not retained!
+		* GL_FALSE: Normalization is disabled. 
+		*           Normalizing means converting values to maintain them in the range [0,1]
+		*			of type float.
+		* 2*size_of(float): Stride. Specifies the distance, in bytes, between the beginning
+		*					of two consecutive attributes belonging to successive vertices.
+		*					We could have set it to 0: 0 means that the data are tightly 
+		*					packed, and OpenGL would be able to compute the stride automatically
+		*					out of this information.
+		*					Data would not be densely packed should we, for example, add a third 
+		*                   unused value to each vertex. {0.5f, -0.5f, 0.0f}...
+		* (void*)0:	Specifies the offset in bytes from the beginning of the currently bound VBO 
+		*			to the first component of the attribute.
+		*			The offset is applied to the beginning of each vertex. The stride tells 
+		*			OpenGL how far to advance to find the corresponding attribute in the next vertex.
+		*			
+		*			Address = Buffer base address + n x Stride + Offset
+		*
+		*/
 		glVertexAttribPointer(
 				0, // vertex attribute index 0
 				2,
@@ -224,6 +248,22 @@ namespace PokemonEngine
 		  * inputs & outputs.
 		  */ 
 		glLinkProgram(shader_program_index_);
+		this->check_program_linking(shader_program_index_);
+		
+		/**
+		 * If the shader objects are not detached from the program,
+		 * OpenGL simply marks them for deletion and wait until the 
+		 * program is himself deleted before deleting them.
+		 */
+		glDetachShader(shader_program_index_, vertex_shader);
+		glDetachShader(shader_program_index_, fragment_shader);
+
+		/**
+		 * now that the program has been created and linked, we no longer 
+		 * need the shader objects associated with this frame.
+		 */
+		glDeleteShader(vertex_shader);
+		glDeleteShader(fragment_shader);
 		
 		// ...
 	}
@@ -240,7 +280,7 @@ namespace PokemonEngine
          *                      rendering operations.
          */
         glClear(GL_COLOR_BUFFER_BIT);
-				glDeleteBuffers(1, &vbo_id_);
+		glDeleteBuffers(1, &vbo_id_);
     }
 
 
