@@ -38,9 +38,18 @@
         void update_viewport(const int, const int);
         
     private:
-
+        // configure viewport & clear color
+        void initialize_viewport();
+        // create VBO & VAO
+        void initialize_geometry();
+        // compile & link shaders
+        void initialize_shader_program();
+        // generate and upload texture
+        void initalize_texture();
         bool check_shader_compilation(const GLuint shader);
         bool check_program_linking(const GLuint program);
+     
+   
         /**
          * Reference to an existing Window object.
          * The renderer cannot modify the referenced object through 

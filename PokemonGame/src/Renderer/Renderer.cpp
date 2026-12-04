@@ -27,7 +27,73 @@ namespace PokemonEngine
 
 
     void Renderer::initialize()
-    {   /**
+    {   
+		this->initialize_viewport();
+		this->initialize_geometry();
+		this->initialize_shader_program();
+		this->initalize_texture();
+		// ...
+	}
+
+
+    void Renderer::clear()
+    {
+        /**
+         * OpenGL renders into a framebuffer.  * The default framebuffer associated with the GLFW window contains several buffers:
+         *  - Color buffer:     stores the color of each pixel.
+         *  - Depth buffer:     store depth information, used to determine which objects are in 
+         *                      front of others
+         *  - Stencil buffer:   stores stencil information, used for masking and more advanced 
+         *                      rendering operations.
+         */
+        glClear(GL_COLOR_BUFFER_BIT);
+		glDeleteBuffers(1, &vbo_id_);
+    }
+
+
+    void Renderer::render()
+    {
+		glClear(GL_COLOR_BUFFER_BIT);
+
+		// vertex shader to process the vertex positions
+		glUseProgram(shader_program_index_);
+		glBindVertexArray(vao_id_);
+		
+	
+		/**
+		 * GL_TRIANGLES		Interpret every group of three vertices as a triangle.
+		 * 0				Start with the first index
+		 * 3				Draw three vertices.
+		 */
+		glDrawArrays(GL_TRIANGLES, 0, 3);
+	
+
+		// Later on:
+
+        // Background rendering
+        // Sprite rendering
+        // Layer Management
+        // UI rendering (dialogue boxes, menus, interface elements...)
+    }
+
+
+    // retrieves the current framebuffer dimensions and updates the viewport.
+    void Renderer::update_viewport(const int width, const int height)
+    {
+        //framebuffer is null. This corresponds for example to a minimized window.
+        if (width <= 0 || height <= 0)
+        {
+            // in this case, the default viewport is kept.
+            return;
+        }
+        glViewport(0, 0, width, height);
+
+        std::cout << "Updated viewport: " << width << ", " << height << std::endl;
+    }
+
+    
+    void Renderer::initialize_viewport() {
+        /**
           * Window: operating-system Window created through GLFW
           * Framebuffer: destination into which OpenGL renders it output.
           *     - each window comes with a default framebuffer. We can choose another one.
@@ -47,7 +113,10 @@ namespace PokemonEngine
 
         // Set the default background color.
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+	}
 
+
+	void Renderer::initialize_geometry() {
 		/*
 		 * define the vertex data
 		 *
@@ -167,11 +236,10 @@ namespace PokemonEngine
 		);
 
 		glEnableVertexAttribArray(0);
+	}
 
-		/**
-		  * Loads the shader's path.
-		  */
 
+	void Renderer::initialize_shader_program() {
 		const std::string vertex_shader_path = "PokemonGame/shaders/triangle.vert",
 						  fragment_shader_path = "PokemonGame/shaders/triangle.frag";
 		
@@ -264,66 +332,11 @@ namespace PokemonEngine
 		 */
 		glDeleteShader(vertex_shader);
 		glDeleteShader(fragment_shader);
-		
-		// ...
 	}
 
+	void Renderer::initalize_texture() {
 
-    void Renderer::clear()
-    {
-        /**
-         * OpenGL renders into a framebuffer.  * The default framebuffer associated with the GLFW window contains several buffers:
-         *  - Color buffer:     stores the color of each pixel.
-         *  - Depth buffer:     store depth information, used to determine which objects are in 
-         *                      front of others
-         *  - Stencil buffer:   stores stencil information, used for masking and more advanced 
-         *                      rendering operations.
-         */
-        glClear(GL_COLOR_BUFFER_BIT);
-		glDeleteBuffers(1, &vbo_id_);
-    }
-
-
-    void Renderer::render()
-    {
-		glClear(GL_COLOR_BUFFER_BIT);
-
-		// vertex shader to process the vertex positions
-		glUseProgram(shader_program_index_);
-		glBindVertexArray(vao_id_);
-		
-	
-		/**
-		 * GL_TRIANGLES		Interpret every group of three vertices as a triangle.
-		 * 0				Start with the first index
-		 * 3				Draw three vertices.
-		 */
-		glDrawArrays(GL_TRIANGLES, 0, 3);
-	
-
-		// Later on:
-
-        // Background rendering
-        // Sprite rendering
-        // Layer Management
-        // UI rendering (dialogue boxes, menus, interface elements...)
-    }
-
-
-    // retrieves the current framebuffer dimensions and updates the viewport.
-    void Renderer::update_viewport(const int width, const int height)
-    {
-        //framebuffer is null. This corresponds for example to a minimized window.
-        if (width <= 0 || height <= 0)
-        {
-            // in this case, the default viewport is kept.
-            return;
-        }
-        glViewport(0, 0, width, height);
-
-        std::cout << "Updated viewport: " << width << ", " << height << std::endl;
-    }
-
+	}
 
 	bool Renderer::check_shader_compilation(const GLuint shader)
 	{
