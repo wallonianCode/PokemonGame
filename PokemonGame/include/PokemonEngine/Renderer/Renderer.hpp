@@ -19,6 +19,19 @@
  
  namespace PokemonEngine
  {
+    struct Pixel 
+    {
+      GLubyte r, g, b, a;
+    };
+
+    /**
+     * static_assert is evaluated at compile time, not at runtime.
+     * If sizeof(Pixel) equals 4, compilation proceeds.
+     * If it doesn't, compilation fails and reports the assertion.
+     */
+    static_assert(sizeof(Pixel) == 4);
+
+    
     class Renderer
     {
     public:
@@ -84,6 +97,7 @@
 				GLuint vbo_id_ = 0;
 				GLuint vao_id_ = 0;
         GLuint shader_program_index_ = 0;
+        Gluint texture_id_ = 0;
     };
    
 

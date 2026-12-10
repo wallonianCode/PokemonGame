@@ -334,9 +334,106 @@ namespace PokemonEngine
 		glDeleteShader(fragment_shader);
 	}
 
-	void Renderer::initalize_texture() {
 
+	void Renderer::initialize_texture() {
+		// prepare pixel data
+		constexpr GLsizei texture_width = 4,
+						  texture_height = 4;
+		constexpr std::size_t pixel_count =
+    		static_cast<std::size_t>(texture_width) *
+    		static_cast<std::size_t>(texture_height);
+
+		constexpr Pixel black{0, 0, 0, 255},
+						white{255, 255, 255, 255};
+		std::array<Pixel, pixel_count> pixels;
+
+		pixels = { black, white, black, white,
+				   white, black, white, black,
+				   black, white, black, white,
+				   white, black, white, black };
+
+		// create and bind an OpenGL texture object.
+		/*
+		 * generate a texture object ID.
+		 */
+		glGenTextures(1, &texture_id_);
+		/*
+		 * makes the texture object the currently bound texture 
+		 * for the specified target.
+		 */
+		glBindTexture(GL_TEXTURE_2D, texture_id_);
+
+		// configure texture parameters.
+		/**
+		 * GL_TEXTURE_MIN_FILTER: filtering when the texture is displayed smaller than its original size.
+		 * GL_NEAREST: selects the nearest texture pixel when determining the color of a displayed fragment.
+		 */
+		glTexParameteri(
+    		GL_TEXTURE_2D,
+    		GL_TEXTURE_MIN_FILTER,
+    		GL_NEAREST
+		);
+		/**
+		 * GL_TEXTURE_MAG_FILTER: filtering when the texture is displayed bigger than its original size.
+		 */
+		glTexParameteri(
+    		GL_TEXTURE_2D,
+    		GL_TEXTURE_MAG_FILTER,
+   			GL_NEAREST
+		);
+
+		/**
+		 * GL_CLAMP_TO_EDGE: prevents texture coordinates outside 
+		 * 					 the [0, 1] range from repeating the texture.
+		 * 					 Instead, the edge texels are expanded.
+		 *   -> The entire texture is located within the [0,1] range.
+		 *      Texture coordinates outside of this range can be associated 
+		 *      with pixels located inside of the texture.
+		 *      With the GL_REPEAT option, a pixel located at [1.5,0.5]
+		 *      should correspond to the position [0.5,0.5].
+		 *      With the GL_CLAMP option, the same pixel would correspond 
+		 *      to the nearest edge of the texture, which means the position
+		 * 		[0.5,1].
+		 * 
+		 * GL_TEXTURE_WRAP_S is referencing the horizontal wrapping.
+		 * GL_TEXTURE_WRAP_T is referencing the vertical wrapping.
+		 */
+		glTexParameteri(
+    		GL_TEXTURE_2D,
+    		GL_TEXTURE_WRAP_S,
+    		GL_CLAMP_TO_EDGE
+		);
+
+		glTexParameteri(
+    		GL_TEXTURE_2D,
+    		GL_TEXTURE_WRAP_T,
+    		GL_CLAMP_TO_EDGE
+		);
+
+		// upload pixel data
+		/*
+		 * level: corresponds to the base mipmap level.
+		 * internalFormat: OpenGL should store 8-bit color texels per texel.
+		 * 				   Supplied values will be converted to this representation.
+		 * border: must be 0 in modern OpenGL.
+		 * format: RGBA color components.
+		 * type: each component is an unsigned byte
+		 * data: pointer to the first pixel in our CPU-side array.
+		 */
+		glTexImage2D(
+    		GL_TEXTURE_2D,    //target
+    		0,			      //level
+    		GL_RGBA8,	      //internalFormat
+    		texture_width,    //width
+    		texture_height,   //height
+    		0,				  //border
+    		GL_RGBA,		  //format
+    		GL_UNSIGNED_BYTE, //type
+    		pixels.data()	  //data
+		);
+		
 	}
+
 
 	bool Renderer::check_shader_compilation(const GLuint shader)
 	{
