@@ -14,6 +14,7 @@
  #include <string>
  
  #include <vector>
+ #include <array>
 
  #include "../Platform/Window.hpp"
  
@@ -58,7 +59,7 @@
         // compile & link shaders
         void initialize_shader_program();
         // generate and upload texture
-        void initalize_texture();
+        void initialize_texture();
         bool check_shader_compilation(const GLuint shader);
         bool check_program_linking(const GLuint program);
      
@@ -97,7 +98,7 @@
 				GLuint vbo_id_ = 0;
 				GLuint vao_id_ = 0;
         GLuint shader_program_index_ = 0;
-        Gluint texture_id_ = 0;
+        GLuint texture_id_ = 0;
     };
    
 
