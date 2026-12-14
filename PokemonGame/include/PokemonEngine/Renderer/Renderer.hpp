@@ -31,6 +31,8 @@
       Point2D position, 
               texture_coordinates;
     };
+
+    
     struct Pixel 
     {
       GLubyte r, g, b, a;
