@@ -20,10 +20,23 @@
  
  namespace PokemonEngine
  {
+    struct Point2D
+    {
+      float x, y;
+    };
+
+
+    struct Vertex
+    {
+      Point2D position, 
+              texture_coordinates;
+    };
     struct Pixel 
     {
       GLubyte r, g, b, a;
     };
+
+
 
     /**
      * static_assert is evaluated at compile time, not at runtime.

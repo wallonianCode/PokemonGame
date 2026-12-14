@@ -50,14 +50,27 @@ void Renderer::render() {
 
     // vertex shader to process the vertex positions
     glUseProgram(shader_program_index_);
+
+      /**
+     * Tells OpenGL which texture unit subsequent texture-binding 
+     * operations should operate on.
+     * GL_TEXTURE0: Background texture
+     * GL_TEXTURE1: Character sprite
+     * GL_TEXTURE2: Terrain texture
+     * GL_TEXTURE3: Interface texture
+     */
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texture_id_);
+
     glBindVertexArray(vao_id_);
 
     /**
      * GL_TRIANGLES		Interpret every group of three vertices as a
      * triangle. 0				Start with the first index 3
-     * Draw three vertices.
+     * Draw six vertices.
      */
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+
 
     // Later on:
 
@@ -105,9 +118,19 @@ void Renderer::initialize_viewport() {
 void Renderer::initialize_geometry() {
     /*
      * define the vertex data
-     *
+     * -> position & texture coordinates.
      */
-    const float vertices[] = {-0.5f, -0.5f, 0.5f, -0.5f, 0.0f, 0.5f};
+    //const float vertices[] = {-0.5f, -0.5f, 0.5f, -0.5f, 0.0f, 0.5f};
+    // build a rectangle made out of two triangles.
+    constexpr Vertex bottom_left = { {-0.5f, -0.5f}, {0.0f, 0.0f} },
+                      bottom_right = { {0.5f, -0.5f}, {1.0f, 0.0f} },
+                      top_right = { {0.5f, 0.5f}, {1.0f, 1.0f} },
+                      top_left = { {-0.5f, 0.5f}, {0.0f, 1.0f} };
+
+    constexpr std::array<Vertex, 6> vertices = {
+        bottom_left, bottom_right, top_right, // triangle 1
+        bottom_left, top_right, top_left      // triangle 2
+    };
 
     glGenBuffers(1, &vbo_id_);
     /*
@@ -137,8 +160,9 @@ void Renderer::initialize_geometry() {
      * 		STATIC: the buffer's data are either specified once
      *            or very infrequently modified.
      *    DRAW: Use the buffer's data for rendering operations.
+     * sizeof(vertices) would give the same result
      */
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(Vertex) * vertices.size(), vertices.data(), GL_STATIC_DRAW);
 
     /*
      * The VAO (Vertex Attribute Object)
@@ -183,15 +207,18 @@ void Renderer::initialize_geometry() {
      * 					 declaration of the vertices as a
      *permanent description of buffer's contents. Only the bites corresponding to
      *the vertices's memory usage are copied into the VBO buffer. The C++ type
-     *information associated with the original array are not retained! GL_FALSE:
+     *information associated with the original array are not retained! 
+     GL_FALSE:
      *Normalization is disabled. Normalizing means converting values to maintain
-     *them in the range [0,1] of type float. 2*size_of(float): Stride. Specifies
+     *them in the range [0,1] of type float. 2*size_of(float): 
+     * Stride. Specifies
      *the distance, in bytes, between the beginning of two consecutive attributes
      *belonging to successive vertices. We could have set it to 0: 0 means that
      *the data are tightly packed, and OpenGL would be able to compute the stride
      *automatically out of this information. Data would not be densely packed
      *should we, for example, add a third unused value to each vertex. {0.5f,
-     *-0.5f, 0.0f}... (void*)0:	Specifies the offset in bytes from the beginning
+     *-0.5f, 0.0f}... 
+     * (void*)0:	Specifies the offset in bytes from the beginning
      *of the currently bound VBO to the first component of the attribute. The
      *offset is applied to the beginning of each vertex. The stride tells OpenGL
      *how far to advance to find the corresponding attribute in the next vertex.
@@ -200,9 +227,16 @@ void Renderer::initialize_geometry() {
      *
      */
     glVertexAttribPointer(0, // vertex attribute index 0
-                          2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void *)0);
+                          2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *)0);
 
     glEnableVertexAttribArray(0);
+
+
+    glVertexAttribPointer(1, 
+                          2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *)offsetof(Vertex, texture_coordinates));
+    
+    glEnableVertexAttribArray(1);
+
 }
 
 void Renderer::initialize_shader_program() {
@@ -210,7 +244,7 @@ void Renderer::initialize_shader_program() {
                       fragment_shader_path = "PokemonGame/shaders/triangle.frag";
 
     std::ifstream vertex_shader_file(vertex_shader_path),
-        fragment_shader_file(fragment_shader_path);
+                  fragment_shader_file(fragment_shader_path);
 
     if (!vertex_shader_file.is_open()) {
         throw std::runtime_error("Failed to load the vertex shader at: " + vertex_shader_path);
@@ -299,6 +333,13 @@ void Renderer::initialize_shader_program() {
 
 void Renderer::initialize_texture() {
     // prepare pixel data
+    /**
+      * const: guarantees that the an object cannot be modified after initialization
+      *        - does not guarantee the value of an object be known at compile time.
+      *          Ex: const int texture_with = get_width().
+      * constexpr: the value must be usable as a compile-time constant.
+      *            -> its initialization must be a constant expression.
+      */
     constexpr GLsizei texture_width = 4, texture_height = 4;
     constexpr std::size_t pixel_count =
         static_cast<std::size_t>(texture_width) * static_cast<std::size_t>(texture_height);
