@@ -4,14 +4,21 @@ namespace PokemonEngine {
 Renderer::Renderer(const Window &window) : window_(window) {}
 
 Renderer::~Renderer() {
-    /**
-     * The shader gets essentially dumped and replaced only
-     * if new attributes are introduced into the VBO whose
-     * shading has been previously undefined. For example
-     * UV coordinates representing the addition of a texture.
-     */
     glDeleteProgram(shader_program_index_);
-    glDeleteBuffers(1, &vbo_id_);
+    /**
+     * A texture object contains:
+     * 1. Its dimensions (4x4 in case of the checkerboard example)
+     * 2. Its pixel data
+     * 3. Its internal pixel format (GL_RG8A8, ...)
+     * 4. Its filtering parameters (GL_NEAREST, ...)
+     * 5. Its wrapping parameters (GL_CLAMP_TO_EDGE, ...)
+     * 
+     * The actual implementation and storage management are handled by 
+     * the graphics driver.
+     * ! this does not erase pixels that have already been rendered into 
+     *   the frame buffer.
+     */
+    glDeleteTextures(1, &texture_id_);
     /**
      * The VAO references the VBO through the vertex attribute
      * configuration established by glVertexAttribPointer().
@@ -21,6 +28,12 @@ Renderer::~Renderer() {
      * referenced by a VAO.
      */
     glDeleteVertexArrays(1, &vao_id_);
+    glDeleteBuffers(1, &vbo_id_);
+ 
+
+    texture_id_ = 0;
+    vao_id_ = 0;
+    vbo_id_ = 0;
 }
 
 void Renderer::initialize() {
@@ -51,7 +64,32 @@ void Renderer::render() {
     // vertex shader to process the vertex positions
     glUseProgram(shader_program_index_);
 
-      /**
+    /**
+     * Retrieves the location of the sampler uniform.
+     * The "uniform sample2D ourTexture" declaration in the fragment 
+     * shader tells the GLSL compiler that the shader needs a sampler 
+     * through which it can access a texture.
+     * Howerver, it does not establish which texture unit the sampler
+     * should use.
+     * 
+     * Out of the GLSL shader program code, OpenGL:
+     * 1. Creates shader objects. 
+     * 2. Compiles the vertex & fragment shaders.
+     * 3. Creates a program object.
+     * 4. Attaches the compiled shaders.
+     * 5. Links them into an executable shader program.
+     * 
+     * During execution, OpenGL determines the active uniforms
+     * and assigns them locations.
+     * 
+     * The C++ applications needs to access the active uniforms.
+     */
+    GLint texture_location =
+        glGetUniformLocation(shader_program_index_, "ourTexture");
+
+    /**
+     * Assign an integer as a value to the uniform.
+     * This integer is a texture unit.
      * Tells OpenGL which texture unit subsequent texture-binding 
      * operations should operate on.
      * GL_TEXTURE0: Background texture
@@ -59,7 +97,14 @@ void Renderer::render() {
      * GL_TEXTURE2: Terrain texture
      * GL_TEXTURE3: Interface texture
      */
+    glUniform1i(texture_location, 0);
+
+ 
     glActiveTexture(GL_TEXTURE0);
+
+    /**
+     * GL_TEXTURE_2D is a texture target (a binding point)
+     */
     glBindTexture(GL_TEXTURE_2D, texture_id_);
 
     glBindVertexArray(vao_id_);

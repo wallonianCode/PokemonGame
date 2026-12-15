@@ -1,7 +1,7 @@
 #version 330 core
 
 // the texture coordinates gotten from the shader
-in vec2 TextCoord;
+in vec2 TexCoord;
 // output variable representing the fragment's colour.
 out vec4 FragColor;
 
