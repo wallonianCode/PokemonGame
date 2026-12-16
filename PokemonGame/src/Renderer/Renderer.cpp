@@ -392,8 +392,10 @@ void Renderer::initialize_texture() {
     constexpr Pixel black{0, 0, 0, 255}, white{255, 255, 255, 255};
     std::array<Pixel, pixel_count> pixels;
 
-    pixels = {black, white, black, white, white, black, white, black,
-              black, white, black, white, white, black, white, black};
+    pixels = {black, white, black, white, 
+              white, black, white, black,
+              black, white, black, white, 
+              white, black, white, black};
 
     // create and bind an OpenGL texture object.
     /*
